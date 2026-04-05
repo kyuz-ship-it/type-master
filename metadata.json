@@ -1,0 +1,5 @@
+{
+  "name": "한글 타자 마스터 (Hangeul Typing Master)",
+  "description": "AI 기반의 한글 타자 연습 게임입니다. 다양한 테마의 문장을 생성하고 타수(CPM)와 정확도를 측정할 수 있습니다.",
+  "requestFramePermissions": []
+}

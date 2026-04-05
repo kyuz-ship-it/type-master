@@ -1,0 +1,159 @@
+[
+  {
+    "id": 0,
+    "author": "user",
+    "payload": {
+      "type": "text",
+      "text": "한글타자연습 게임 제작\n",
+      "files": [],
+      "fileUploads": [],
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1767761137,
+      "nanos": 965000000
+    }
+  },
+  {
+    "id": 1,
+    "author": "model",
+    "payload": {
+      "type": "thinking",
+      "text": "**Envisioning the Korean Game**\n\nI'm now thinking about the specific mechanics for this Korean typing game. I've got a clear image of the input field and the falling words or sentences, considering both the \"Acid Rain\" and standard list styles. I'm also visualizing the score tracking and how to best represent accuracy and speed, specifically the WPM equivalent for CJK characters.\n\n\n**Outlining the Framework**\n\nI'm now concretely defining the project structure; I'm mapping out the files: `metadata.json`, `index.tsx`, `App.tsx`, and component files like `TypingGame.tsx`, and `Header.tsx`. I have an idea to leverage Gemini API via `services/gemini.ts` to generate dynamic sentences based on game difficulty. React 18+, TypeScript, Tailwind CSS, Lucide React, and Framer Motion are selected as tools. Core and AI logic are mapped.\n\n\n**Defining Core Components**\n\nI'm solidifying the app's structural components, including the state management for Home, Game, and Results. I've pinpointed key files like `gemini.ts` for sentence generation, and the core `TypingGame.tsx`. I also defined the input *Type.ARRAY* schema for Gemini to ensure a proper list of strings. I'm deep diving into \"Acid Rain\" style implementation, and CPM calculations. I now know that CPM in Korean means \"Ta,\" which is a character, jamo or syllable count. I'll use syllable counts for simplicity.\n\n\n\n**Structuring the Application**\n\nI'm now focusing on core components; the game state will be managed within the app, and I've identified files for the TypingBoard, Stats display, and DifficultySelector components. I've confirmed the mount point is in `index.tsx`, and that `App.tsx` is the main entry. The `geminiService.ts` will leverage `gemini-3-flash-preview`. I also now know that `GameEngine.tsx` handles the falling words logic. I'm aiming for a high-quality Korean typing game with both \"Zen\" and \"Arcade\" modes. I plan to incorporate \"Acid Rain\" style visuals and use the Gemini model for dynamic content.\n\n\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1767761137,
+      "nanos": 965000000
+    },
+    "doneTimestamp": {
+      "seconds": 1767761146,
+      "nanos": 282000000
+    }
+  },
+  {
+    "id": 2,
+    "author": "model",
+    "payload": {
+      "type": "generationTable",
+      "entries": [
+        {
+          "path": "metadata.json",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Application metadata and configuration.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\n{\n  \"name\": \"한글 타자 마스터 (Hangeul Typing Master)\",\n  \"description\": \"AI 기반의 한글 타자 연습 게임입니다. 다양한 테마의 문장을 생성하고 타수(CPM)와 정확도를 측정할 수 있습니다.\"\n}\n"
+            }
+          ]
+        },
+        {
+          "path": "index.html",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Main HTML entry point with Tailwind CSS and Font support.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\n<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>한글 타자 마스터</title>\n    <script src=\"https://cdn.tailwindcss.com\"></script>\n    <link href=\"https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;800&display=swap\" rel=\"stylesheet\">\n    <style>\n        body {\n            font-family: 'Pretendard', sans-serif;\n            background-color: #f8fafc;\n        }\n        .falling-word {\n            transition: transform 0.1s linear;\n        }\n    </style>\n</head>\n<body>\n    <div id=\"root\"></div>\n</body>\n</html>\n"
+            }
+          ]
+        },
+        {
+          "path": "index.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Application entry point for React 18.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React from 'react';\nimport ReactDOM from 'react-dom/client';\nimport App from './App';\n\nconst rootElement = document.getElementById('root');\nif (!rootElement) {\n  throw new Error(\"Could not find root element to mount to\");\n}\n\nconst root = ReactDOM.createRoot(rootElement);\nroot.render(\n  <React.StrictMode>\n    <App />\n  </React.StrictMode>\n);\n"
+            }
+          ]
+        },
+        {
+          "path": "types.ts",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Global type definitions.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nexport enum GameMode {\n  ARCADE = 'ARCADE', // Falling words\n  PRACTICE = 'PRACTICE' // Long sentences\n}\n\nexport interface WordItem {\n  id: string;\n  text: string;\n  x: number;\n  y: number;\n  speed: number;\n}\n\nexport interface GameStats {\n  cpm: number;\n  accuracy: number;\n  score: number;\n  level: number;\n  completedCount: number;\n}\n\nexport type ThemeType = 'PROVERB' | 'LITERATURE' | 'DAILY' | 'TECH' | 'FUNNY';\n\nexport const THEME_LABELS: Record<ThemeType, string> = {\n  PROVERB: '속담과 명언',\n  LITERATURE: '한국 문학',\n  DAILY: '일상 대화',\n  TECH: 'IT 및 기술',\n  FUNNY: '재치 있는 문장'\n};\n"
+            }
+          ]
+        },
+        {
+          "path": "services/geminiService.ts",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Gemini API service for generating dynamic typing content.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport { GoogleGenAI, Type } from \"@google/genai\";\nimport { ThemeType } from \"../types\";\n\nconst ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });\n\nexport const fetchSentences = async (theme: ThemeType, count: number = 10): Promise<string[]> => {\n  try {\n    const response = await ai.models.generateContent({\n      model: 'gemini-3-flash-preview',\n      contents: `\"${theme}\" 테마에 맞는 한글 타자 연습용 문장 ${count}개를 생성해주세요. \n                 문장의 길이는 15자에서 40자 사이로 다양하게 구성해주세요. \n                 너무 어렵지 않은 단어들을 사용해주세요.`,\n      config: {\n        responseMimeType: \"application/json\",\n        responseSchema: {\n          type: Type.OBJECT,\n          properties: {\n            sentences: {\n              type: Type.ARRAY,\n              items: { type: Type.STRING },\n              description: 'Generated Hangeul sentences'\n            }\n          },\n          required: ['sentences']\n        }\n      }\n    });\n\n    const data = JSON.parse(response.text || '{\"sentences\": []}');\n    return data.sentences;\n  } catch (error) {\n    console.error(\"Failed to fetch sentences from Gemini:\", error);\n    // Fallback content\n    return [\n      \"하늘은 스스로 돕는 자를 돕는다.\",\n      \"실패는 성공의 어머니이다.\",\n      \"시작이 반이라는 말이 있습니다.\",\n      \"아침 일찍 일어나는 새가 벌레를 잡는다.\",\n      \"가는 정이 있어야 오는 정이 있다.\"\n    ];\n  }\n};\n\nexport const fetchWords = async (theme: ThemeType, count: number = 20): Promise<string[]> => {\n  try {\n    const response = await ai.models.generateContent({\n      model: 'gemini-3-flash-preview',\n      contents: `\"${theme}\" 테마에 맞는 한국어 단어 ${count}개를 생성해주세요. \n                 글자 수는 2자에서 5자 사이로 구성해주세요.`,\n      config: {\n        responseMimeType: \"application/json\",\n        responseSchema: {\n          type: Type.OBJECT,\n          properties: {\n            words: {\n              type: Type.ARRAY,\n              items: { type: Type.STRING },\n              description: 'Generated Hangeul words'\n            }\n          },\n          required: ['words']\n        }\n      }\n    });\n\n    const data = JSON.parse(response.text || '{\"words\": []}');\n    return data.words;\n  } catch (error) {\n    console.error(\"Failed to fetch words from Gemini:\", error);\n    return [\"사과\", \"바나나\", \"대한민국\", \"컴퓨터\", \"우주\", \"사랑\", \"미래\", \"희망\", \"바다\", \"하늘\"];\n  }\n};\n"
+            }
+          ]
+        },
+        {
+          "path": "components/Layout.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Common layout component.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React from 'react';\n\ninterface LayoutProps {\n  children: React.ReactNode;\n}\n\nexport const Layout: React.FC<LayoutProps> = ({ children }) => {\n  return (\n    <div className=\"min-h-screen flex flex-col items-center p-4 md:p-8\">\n      <header className=\"w-full max-w-4xl flex items-center justify-between mb-8\">\n        <div className=\"flex items-center gap-2\">\n          <div className=\"w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg\">\n            한\n          </div>\n          <h1 className=\"text-2xl font-extrabold text-slate-800 tracking-tight\">\n            타자 <span className=\"text-indigo-600\">마스터</span>\n          </h1>\n        </div>\n      </header>\n      <main className=\"w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10 flex flex-col items-center\">\n        {children}\n      </main>\n      <footer className=\"mt-8 text-slate-400 text-sm\">\n        &copy; 2024 Hangeul Typing Master. AI Powered Content.\n      </footer>\n    </div>\n  );\n};\n"
+            }
+          ]
+        },
+        {
+          "path": "components/ArcadeMode.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "The falling words game mode.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useEffect, useRef, useCallback } from 'react';\nimport { WordItem, GameStats, ThemeType } from '../types';\nimport { fetchWords } from '../services/geminiService';\n\ninterface ArcadeModeProps {\n  theme: ThemeType;\n  onGameOver: (stats: GameStats) => void;\n  onQuit: () => void;\n}\n\nexport const ArcadeMode: React.FC<ArcadeModeProps> = ({ theme, onGameOver, onQuit }) => {\n  const [words, setWords] = useState<WordItem[]>([]);\n  const [inputValue, setInputValue] = useState('');\n  const [score, setScore] = useState(0);\n  const [life, setLife] = useState(5);\n  const [level, setLevel] = useState(1);\n  const [loading, setLoading] = useState(true);\n  const [gameTime, setGameTime] = useState(0);\n  const wordPool = useRef<string[]>([]);\n  const requestRef = useRef<number>();\n  const lastSpawnTime = useRef<number>(0);\n  const startTime = useRef<number>(Date.now());\n\n  const spawnWord = useCallback(() => {\n    if (wordPool.current.length === 0) return;\n    const randomIndex = Math.floor(Math.random() * wordPool.current.length);\n    const text = wordPool.current[randomIndex];\n    const newWord: WordItem = {\n      id: Math.random().toString(36).substr(2, 9),\n      text,\n      x: Math.random() * 80 + 10, // 10% to 90%\n      y: -5,\n      speed: (0.5 + Math.random() * 0.5) * (1 + level * 0.1)\n    };\n    setWords(prev => [...prev, newWord]);\n  }, [level]);\n\n  const updateGame = useCallback(() => {\n    setWords(prev => {\n      let filtered = prev.map(w => ({ ...w, y: w.y + w.speed }));\n      const lostWords = filtered.filter(w => w.y > 100);\n      if (lostWords.length > 0) {\n        setLife(l => Math.max(0, l - lostWords.length));\n        return filtered.filter(w => w.y <= 100);\n      }\n      return filtered;\n    });\n\n    const now = Date.now();\n    if (now - lastSpawnTime.current > Math.max(800, 2000 - level * 150)) {\n      spawnWord();\n      lastSpawnTime.current = now;\n    }\n\n    setGameTime(Math.floor((Date.now() - startTime.current) / 1000));\n    requestRef.current = requestAnimationFrame(updateGame);\n  }, [level, spawnWord]);\n\n  useEffect(() => {\n    const init = async () => {\n      setLoading(true);\n      const fetched = await fetchWords(theme, 30);\n      wordPool.current = fetched;\n      setLoading(false);\n      startTime.current = Date.now();\n      requestRef.current = requestAnimationFrame(updateGame);\n    };\n    init();\n    return () => {\n      if (requestRef.current) cancelAnimationFrame(requestRef.current);\n    };\n  }, [theme]); // eslint-disable-line react-hooks/exhaustive-deps\n\n  useEffect(() => {\n    if (life <= 0) {\n      if (requestRef.current) cancelAnimationFrame(requestRef.current);\n      onGameOver({\n        score,\n        level,\n        accuracy: 100, // Not perfectly tracked in arcade\n        cpm: Math.floor((score * 60) / (gameTime || 1)),\n        completedCount: score\n      });\n    }\n    if (score > level * 10) {\n      setLevel(l => l + 1);\n    }\n  }, [life, score, level, gameTime, onGameOver]);\n\n  const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {\n    const val = e.target.value.trim();\n    setInputValue(val);\n\n    const targetIndex = words.findIndex(w => w.text === val);\n    if (targetIndex !== -1) {\n      setWords(prev => prev.filter((_, i) => i !== targetIndex));\n      setScore(s => s + 1);\n      setInputValue('');\n    }\n  };\n\n  if (loading) {\n    return (\n      <div className=\"flex flex-col items-center justify-center space-y-4 py-20\">\n        <div className=\"w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin\"></div>\n        <p className=\"text-slate-500 font-medium\">단어를 생성하는 중입니다...</p>\n      </div>\n    );\n  }\n\n  return (\n    <div className=\"w-full flex flex-col h-[500px]\">\n      <div className=\"flex justify-between mb-4 items-center\">\n        <div className=\"flex gap-4\">\n          <div className=\"bg-indigo-50 px-3 py-1 rounded-full text-indigo-700 font-bold\">점수: {score}</div>\n          <div className=\"bg-amber-50 px-3 py-1 rounded-full text-amber-700 font-bold\">레벨: {level}</div>\n          <div className=\"bg-red-50 px-3 py-1 rounded-full text-red-700 font-bold\">생명: {'❤️'.repeat(life)}</div>\n        </div>\n        <button onClick={onQuit} className=\"text-slate-400 hover:text-red-500 text-sm font-semibold\">그만하기</button>\n      </div>\n\n      <div className=\"relative flex-1 bg-slate-900 rounded-xl overflow-hidden border-4 border-slate-800 shadow-inner\">\n        {words.map(word => (\n          <div\n            key={word.id}\n            className=\"absolute px-3 py-1 bg-white/10 text-white rounded-md backdrop-blur-sm border border-white/20 whitespace-nowrap shadow-lg transition-transform duration-100\"\n            style={{\n              left: `${word.x}%`,\n              top: `${word.y}%`,\n              transform: 'translateX(-50%)'\n            }}\n          >\n            {word.text}\n          </div>\n        ))}\n      </div>\n\n      <div className=\"mt-6\">\n        <input\n          autoFocus\n          type=\"text\"\n          value={inputValue}\n          onChange={handleInput}\n          placeholder=\"여기에 입력하세요...\"\n          className=\"w-full text-center py-4 text-2xl border-b-4 border-indigo-500 outline-none focus:bg-indigo-50 transition-colors rounded-t-lg\"\n        />\n      </div>\n    </div>\n  );\n};\n"
+            }
+          ]
+        },
+        {
+          "path": "components/PracticeMode.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "The sentence practice mode.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useEffect, useRef } from 'react';\nimport { ThemeType, GameStats } from '../types';\nimport { fetchSentences } from '../services/geminiService';\n\ninterface PracticeModeProps {\n  theme: ThemeType;\n  onComplete: (stats: GameStats) => void;\n  onQuit: () => void;\n}\n\nexport const PracticeMode: React.FC<PracticeModeProps> = ({ theme, onComplete, onQuit }) => {\n  const [sentences, setSentences] = useState<string[]>([]);\n  const [currentIndex, setCurrentIndex] = useState(0);\n  const [inputValue, setInputValue] = useState('');\n  const [loading, setLoading] = useState(true);\n  const [startTime, setStartTime] = useState<number | null>(null);\n  const [totalStrokes, setTotalStrokes] = useState(0);\n  const [errors, setErrors] = useState(0);\n\n  useEffect(() => {\n    const init = async () => {\n      setLoading(true);\n      const fetched = await fetchSentences(theme, 5);\n      setSentences(fetched);\n      setLoading(false);\n    };\n    init();\n  }, [theme]);\n\n  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {\n    if (!startTime) setStartTime(Date.now());\n    \n    if (e.key === 'Enter') {\n      const currentSentence = sentences[currentIndex];\n      const isMatch = inputValue.trim() === currentSentence;\n\n      if (isMatch) {\n        const nextIndex = currentIndex + 1;\n        setTotalStrokes(prev => prev + currentSentence.length);\n        \n        if (nextIndex >= sentences.length) {\n          const duration = (Date.now() - (startTime || Date.now())) / 60000; // in minutes\n          onComplete({\n            score: totalStrokes + currentSentence.length,\n            level: 1,\n            accuracy: Math.max(0, 100 - (errors / totalStrokes) * 100),\n            cpm: Math.floor((totalStrokes + currentSentence.length) / (duration || 1)),\n            completedCount: sentences.length\n          });\n        } else {\n          setCurrentIndex(nextIndex);\n          setInputValue('');\n        }\n      } else {\n        setErrors(prev => prev + 1);\n      }\n    }\n  };\n\n  if (loading) {\n    return (\n      <div className=\"flex flex-col items-center justify-center space-y-4 py-20\">\n        <div className=\"w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin\"></div>\n        <p className=\"text-slate-500 font-medium\">문장을 생성하는 중입니다...</p>\n      </div>\n    );\n  }\n\n  const currentSentence = sentences[currentIndex];\n  \n  // Highlighting current progress\n  const renderSentence = () => {\n    return currentSentence.split('').map((char, i) => {\n      let colorClass = \"text-slate-400\";\n      if (i < inputValue.length) {\n        colorClass = inputValue[i] === char ? \"text-indigo-600 font-semibold\" : \"text-red-500 font-semibold bg-red-100\";\n      }\n      return <span key={i} className={colorClass}>{char}</span>;\n    });\n  };\n\n  return (\n    <div className=\"w-full flex flex-col space-y-8 max-w-2xl\">\n      <div className=\"flex justify-between items-center text-sm font-semibold text-slate-500\">\n        <span>문장 {currentIndex + 1} / {sentences.length}</span>\n        <button onClick={onQuit} className=\"hover:text-red-500\">그만하기</button>\n      </div>\n\n      <div className=\"bg-slate-50 p-8 rounded-2xl border-2 border-slate-100 shadow-inner\">\n        <div className=\"text-2xl md:text-3xl leading-relaxed tracking-wide min-h-[100px] break-keep\">\n          {renderSentence()}\n        </div>\n      </div>\n\n      <div className=\"space-y-4\">\n        <input\n          autoFocus\n          type=\"text\"\n          value={inputValue}\n          onChange={(e) => setInputValue(e.target.value)}\n          onKeyDown={handleKeyDown}\n          placeholder=\"여기에 문장을 입력하고 Enter를 누르세요\"\n          className=\"w-full text-xl py-4 px-6 rounded-xl border-2 border-indigo-100 focus:border-indigo-500 outline-none shadow-sm transition-all\"\n        />\n        <div className=\"flex justify-center gap-2\">\n            <span className=\"text-xs text-slate-400\">팁: 정확하게 똑같이 입력하고 Enter 키를 눌러주세요.</span>\n        </div>\n      </div>\n    </div>\n  );\n};\n"
+            }
+          ]
+        },
+        {
+          "path": "App.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Main application component with state management.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState } from 'react';\nimport { Layout } from './components/Layout';\nimport { GameMode, GameStats, ThemeType, THEME_LABELS } from './types';\nimport { ArcadeMode } from './components/ArcadeMode';\nimport { PracticeMode } from './components/PracticeMode';\n\ntype AppState = 'HOME' | 'PLAYING' | 'RESULT';\n\nconst App: React.FC = () => {\n  const [gameState, setGameState] = useState<AppState>('HOME');\n  const [mode, setMode] = useState<GameMode>(GameMode.ARCADE);\n  const [theme, setTheme] = useState<ThemeType>('DAILY');\n  const [lastStats, setLastStats] = useState<GameStats | null>(null);\n\n  const startGame = (selectedMode: GameMode) => {\n    setMode(selectedMode);\n    setGameState('PLAYING');\n  };\n\n  const finishGame = (stats: GameStats) => {\n    setLastStats(stats);\n    setGameState('RESULT');\n  };\n\n  const returnHome = () => {\n    setGameState('HOME');\n    setLastStats(null);\n  };\n\n  return (\n    <Layout>\n      {gameState === 'HOME' && (\n        <div className=\"flex flex-col items-center text-center space-y-10 w-full animate-in fade-in duration-700\">\n          <div className=\"space-y-4\">\n            <h2 className=\"text-4xl md:text-5xl font-black text-slate-900 leading-tight\">\n              당신의 타자 실력을 <br />\n              <span className=\"text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600\">\n                AI와 함께 단련하세요\n              </span>\n            </h2>\n            <p className=\"text-slate-500 text-lg max-w-lg mx-auto\">\n              속도뿐만 아니라 정확도까지, 맞춤형 AI 문장으로 <br /> 재미있게 한글 타자를 연습해보세요.\n            </p>\n          </div>\n\n          <div className=\"grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl\">\n            <button\n              onClick={() => startGame(GameMode.ARCADE)}\n              className=\"group relative bg-white p-8 rounded-2xl border-2 border-slate-100 hover:border-indigo-500 hover:shadow-2xl transition-all text-left overflow-hidden\"\n            >\n              <div className=\"relative z-10\">\n                <div className=\"w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform\">\n                  <svg className=\"w-6 h-6\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path strokeLinecap=\"round\" strokeLinejoin=\"round\" strokeWidth=\"2\" d=\"M13 10V3L4 14h7v7l9-11h-7z\" /></svg>\n                </div>\n                <h3 className=\"text-xl font-bold text-slate-800 mb-2\">아케이드 모드</h3>\n                <p className=\"text-slate-500 text-sm\">떨어지는 단어를 빠르게 입력하여 높은 점수를 획득하세요.</p>\n              </div>\n              <div className=\"absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full -mr-10 -mt-10 group-hover:bg-indigo-100 transition-colors\"></div>\n            </button>\n\n            <button\n              onClick={() => startGame(GameMode.PRACTICE)}\n              className=\"group relative bg-white p-8 rounded-2xl border-2 border-slate-100 hover:border-violet-500 hover:shadow-2xl transition-all text-left overflow-hidden\"\n            >\n              <div className=\"relative z-10\">\n                <div className=\"w-12 h-12 bg-violet-100 text-violet-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform\">\n                  <svg className=\"w-6 h-6\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path strokeLinecap=\"round\" strokeLinejoin=\"round\" strokeWidth=\"2\" d=\"M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253\" /></svg>\n                </div>\n                <h3 className=\"text-xl font-bold text-slate-800 mb-2\">연습 모드</h3>\n                <p className=\"text-slate-500 text-sm\">긴 문장을 정확하게 입력하며 타자 타수를 늘려보세요.</p>\n              </div>\n              <div className=\"absolute top-0 right-0 w-32 h-32 bg-violet-50 rounded-full -mr-10 -mt-10 group-hover:bg-violet-100 transition-colors\"></div>\n            </button>\n          </div>\n\n          <div className=\"w-full max-w-lg bg-slate-50 p-6 rounded-2xl border border-slate-100\">\n            <p className=\"text-sm font-bold text-slate-400 uppercase tracking-widest mb-4\">테마 선택</p>\n            <div className=\"flex flex-wrap justify-center gap-2\">\n              {(Object.keys(THEME_LABELS) as ThemeType[]).map((t) => (\n                <button\n                  key={t}\n                  onClick={() => setTheme(t)}\n                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${\n                    theme === t \n                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200 scale-105' \n                    : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300'\n                  }`}\n                >\n                  {THEME_LABELS[t]}\n                </button>\n              ))}\n            </div>\n          </div>\n        </div>\n      )}\n\n      {gameState === 'PLAYING' && mode === GameMode.ARCADE && (\n        <ArcadeMode theme={theme} onGameOver={finishGame} onQuit={returnHome} />\n      )}\n\n      {gameState === 'PLAYING' && mode === GameMode.PRACTICE && (\n        <PracticeMode theme={theme} onComplete={finishGame} onQuit={returnHome} />\n      )}\n\n      {gameState === 'RESULT' && lastStats && (\n        <div className=\"flex flex-col items-center space-y-8 w-full animate-in zoom-in duration-500\">\n          <div className=\"text-center\">\n            <h2 className=\"text-4xl font-black text-slate-900\">결과 리포트</h2>\n            <p className=\"text-slate-500\">수고하셨습니다! 당신의 실력은 다음과 같습니다.</p>\n          </div>\n\n          <div className=\"grid grid-cols-2 md:grid-cols-4 gap-4 w-full\">\n            <div className=\"bg-indigo-50 p-6 rounded-2xl border border-indigo-100 text-center\">\n              <p className=\"text-xs font-bold text-indigo-400 uppercase mb-1\">최고 타수</p>\n              <p className=\"text-3xl font-black text-indigo-700\">{lastStats.cpm}</p>\n              <p className=\"text-xs text-indigo-500 mt-1\">타/분</p>\n            </div>\n            <div className=\"bg-emerald-50 p-6 rounded-2xl border border-emerald-100 text-center\">\n              <p className=\"text-xs font-bold text-emerald-400 uppercase mb-1\">정확도</p>\n              <p className=\"text-3xl font-black text-emerald-700\">{Math.round(lastStats.accuracy)}%</p>\n              <p className=\"text-xs text-emerald-500 mt-1\">평균치</p>\n            </div>\n            <div className=\"bg-amber-50 p-6 rounded-2xl border border-amber-100 text-center\">\n              <p className=\"text-xs font-bold text-amber-400 uppercase mb-1\">완료 수</p>\n              <p className=\"text-3xl font-black text-amber-700\">{lastStats.completedCount}</p>\n              <p className=\"text-xs text-amber-500 mt-1\">{mode === GameMode.ARCADE ? '단어' : '문장'}</p>\n            </div>\n            <div className=\"bg-rose-50 p-6 rounded-2xl border border-rose-100 text-center\">\n              <p className=\"text-xs font-bold text-rose-400 uppercase mb-1\">최종 점수</p>\n              <p className=\"text-3xl font-black text-rose-700\">{lastStats.score}</p>\n              <p className=\"text-xs text-rose-500 mt-1\">포인트</p>\n            </div>\n          </div>\n\n          <div className=\"bg-slate-50 p-6 rounded-2xl w-full text-center border border-slate-200\">\n            <h4 className=\"font-bold text-slate-700 mb-2\">한마디 총평</h4>\n            <p className=\"italic text-slate-500 text-lg\">\n              {lastStats.cpm > 500 ? \"당신은 진정한 한글 타자의 달인입니다! 정말 놀라운 속도예요.\" :\n               lastStats.cpm > 300 ? \"훌륭한 타자 실력을 가지고 계시네요. 조금만 더 연습하면 최고가 될 수 있습니다.\" :\n               \"기초를 튼튼히 다지고 계시군요. 꾸준히 연습하면 실력이 쑥쑥 늘어날 거예요!\"}\n            </p>\n          </div>\n\n          <div className=\"flex gap-4\">\n            <button\n              onClick={() => startGame(mode)}\n              className=\"px-8 py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all\"\n            >\n              다시 도전하기\n            </button>\n            <button\n              onClick={returnHome}\n              className=\"px-8 py-3 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold hover:bg-slate-50 transition-all\"\n            >\n              메뉴로 돌아가기\n            </button>\n          </div>\n        </div>\n      )}\n    </Layout>\n  );\n};\n\nexport default App;\n"
+            }
+          ]
+        }
+      ]
+    },
+    "createdTimestamp": {
+      "seconds": 1767761146,
+      "nanos": 283000000
+    },
+    "doneTimestamp": {
+      "seconds": 1767761146,
+      "nanos": 341000000
+    }
+  }
+]
